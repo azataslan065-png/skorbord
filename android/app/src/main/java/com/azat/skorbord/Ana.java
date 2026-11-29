@@ -77,6 +77,7 @@ public class Ana extends Activity {
         kok.addView(w, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         setContentView(kok);
         WebSettings s = w.getSettings();
+        Yakinlastirma.kur(w);   // iki parmakla yakınlaştırma kapalı (bkz. Yakinlastirma)
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
         s.setDatabaseEnabled(true);
@@ -97,10 +98,11 @@ public class Ana extends Activity {
         Kopru k = new Kopru();
         w.addJavascriptInterface(k, "SkorbordApp");
         w.setWebViewClient(new WebViewClient() {
+            @Override public void onPageCommitVisible(WebView v, String u) { super.onPageCommitVisible(v, u); Yakinlastirma.engelle(v); }
             @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) { return disari(r.getUrl()); }
             @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) { return ver(r); }
             @Override public void onPageStarted(WebView v, String u, android.graphics.Bitmap f) { v.evaluateJavascript(KILIT, null); }
-            @Override public void onPageFinished(WebView v, String u) {
+            @Override public void onPageFinished(WebView v, String u) { Yakinlastirma.engelle(v);
                 v.evaluateJavascript(KILIT, null);
                 v.evaluateJavascript(YAMA, null);
                 if (u != null && u.startsWith("http")) bosDenetle(12000);
