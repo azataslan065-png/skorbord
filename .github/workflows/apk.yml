@@ -70,17 +70,10 @@ jobs:
           gh release delete apk -y --cleanup-tag 2>/dev/null || true
           sleep 5
           gh release create apk out/Skorbord.apk out/surum.json --title "Skorbord APK (derleme $GITHUB_RUN_NUMBER)" --notes "Telefona indirip kur; yeni sürüm eskisinin üstüne kurulur." --latest
-      - name: Test surumunu yayinla
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          # Skorbord Test (com.azat.skorbord.test): sayfası test/ klasöründen; kendi "apk-test" sürümü, kökle karışmaz.
-          BOY=$(stat -c %s out-test/Skorbord-Test.apk); NOT=$(git log -1 --pretty=%s | tr -d '"\\' | cut -c1-160)
-          URL="https://github.com/${{ github.repository }}/releases/download/apk-test/Skorbord-Test.apk"
-          printf '{"skorbord":{"kod":%s,"ad":"1.0.%s","url":"%s","boyut":%s,"tarih":%s,"not":"%s"}}' "$GITHUB_RUN_NUMBER" "$GITHUB_RUN_NUMBER" "$URL" "$BOY" "$(date +%s%3N)" "$NOT" > out-test/surum.json
-          gh release delete apk-test -y --cleanup-tag 2>/dev/null || true
-          sleep 5
-          gh release create apk-test out-test/Skorbord-Test.apk out-test/surum.json --title "Skorbord Test APK (derleme $GITHUB_RUN_NUMBER)" --notes "Test sürümü: Skorbord'un yanına ayrı uygulama olarak kurulur." --latest=false
+      # (2026-12-04) Skorbord Test APK'sı GitHub'da yayınlanmaz (kullanıcı: erişim yalnızca Uygulama Merkezi'nden); derleme çıktısı olarak 3 gün tutulur.
+      - name: Test derleme ciktisi
+        uses: actions/upload-artifact@v4
+        with: { name: skorbord-test-apk, path: out-test/Skorbord-Test.apk, retention-days: 3 }
       # (2026-11-28) KÖK SEBEP ("Kaynak APK indirilemedi (404)"): sürüm silinip hemen aynı etiketle yeniden oluşturulunca, etiket silme işi
       # bitmeden oluşturma yapıldığında GitHub sürümü "taslak" (draft) bırakıyordu; taslaktaki APK herkese 404 veriyordu.
       # Bu adım her derlemeden sonra taslakları düzeltir: aynı etiketle yayında sürüm varsa fazla taslak silinir, yoksa taslak yayımlanır.
