@@ -3,7 +3,7 @@ name: APK
 on:
   push:
     branches: [main]
-    paths: [android/**, .github/workflows/apk.yml, index.html, yerel-vt.js, gercek.js, manifest.json, app-icon-192.png, app-icon-512.png, ortak/**, test/**]
+    paths: [android/**, .github/workflows/apk.yml, index.html, yerel-vt.js, gercek.js, manifest.json, app-icon-192.png, app-icon-512.png, ortak/**]   # (2026-12-05) test/ değişikliği kök APK derlemez (test APK artık yok)
   workflow_dispatch:
     inputs:
       yeni_anahtar:
