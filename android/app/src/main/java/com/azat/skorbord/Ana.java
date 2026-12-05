@@ -74,8 +74,17 @@ public class Ana extends Activity {
         kok = new FrameLayout(this);
         w = new WebView(this);
         w.setBackgroundColor(Color.parseColor("#0f161d"));
-        kok.addView(w, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        // (2026-12-05) Reklam denemesi: sayfa üstte, reklam şeridi en altta (bkz. Reklam). Tam ekran video yine kok'un üstüne biner.
+        android.widget.LinearLayout dikey = new android.widget.LinearLayout(this);
+        dikey.setOrientation(android.widget.LinearLayout.VERTICAL);
+        dikey.setBackgroundColor(Color.parseColor("#0f161d"));
+        dikey.addView(w, new android.widget.LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+        FrameLayout reklamKutusu = new FrameLayout(this);
+        reklamKutusu.setVisibility(View.GONE);
+        dikey.addView(reklamKutusu, new android.widget.LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        kok.addView(dikey, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         setContentView(kok);
+        Reklam.kur(this, reklamKutusu);
         WebSettings s = w.getSettings();
         Yakinlastirma.kur(w);   // iki parmakla yakınlaştırma kapalı (bkz. Yakinlastirma)
         s.setJavaScriptEnabled(true);
@@ -243,9 +252,9 @@ public class Ana extends Activity {
         });
     }
 
-    @Override protected void onResume() { super.onResume(); if (w != null) w.onResume(); Guncelle.donus(this); }
-    @Override protected void onPause() { if (w != null) w.onPause(); super.onPause(); }
-    @Override protected void onDestroy() { Guncelle.sifirla(this); if (w != null) { w.destroy(); w = null; } super.onDestroy(); }
+    @Override protected void onResume() { super.onResume(); if (w != null) w.onResume(); Reklam.surdur(); Guncelle.donus(this); }
+    @Override protected void onPause() { Reklam.durdur(); if (w != null) w.onPause(); super.onPause(); }
+    @Override protected void onDestroy() { Reklam.bitir(); Guncelle.sifirla(this); if (w != null) { w.destroy(); w = null; } super.onDestroy(); }
 
     private boolean izinVar() {
         if (Build.VERSION.SDK_INT >= 33) return checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED;
@@ -289,6 +298,7 @@ public class Ana extends Activity {
                 } catch (Exception e) { }
             });
         }
+        @JavascriptInterface public void reklamSekme() { h.post(() -> Reklam.sekmeDegisti(Ana.this)); }   // alt menüde sekme değişti (bkz. YAMA)
         @JavascriptInterface public void cik() { h.post(Ana.this::finish); }
         @JavascriptInterface public void kaydet(String ad, String tip, String b64) {
             h.post(() -> {
@@ -347,6 +357,7 @@ public class Ana extends Activity {
         + "navigator.share=function(d){d=d||{};A.paylas(d.title||'',d.text||'',d.url||'');return Promise.resolve()};"
         + "navigator.canShare=function(d){return !(d&&d.files&&d.files.length)};"
         + "try{if(screen.orientation){screen.orientation.lock=function(y){A.yon(String(y||''));return Promise.resolve()};screen.orientation.unlock=function(){A.yon('')}}}catch(e){}"
+        + "document.addEventListener('click',function(e){var n=e.target&&e.target.closest&&e.target.closest('.ni');if(n&&!n.classList.contains('active')){try{A.reklamSekme()}catch(x){}}},true);"
         + "window.close=function(){try{A.cik()}catch(e){}};"
         + "navigator.vibrate=function(p){var m=Array.isArray(p)?p.reduce(function(s,x,i){return i%2?s:s+x},0):+p||0;if(m>0)A.titresim(m);return true};"
         + "})();";

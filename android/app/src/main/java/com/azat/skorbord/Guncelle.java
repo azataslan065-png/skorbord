@@ -72,6 +72,7 @@ final class Guncelle {
     private static Activity etkin() { Activity x = etkin; return (x == null || x.isFinishing() || (Build.VERSION.SDK_INT >= 17 && x.isDestroyed())) ? null : x; }
 
     /** Güncelleme ekranı açıkken geri tuşu: indirme sürüyorsa yutulur; değilse ("Sonra" varsa) ekran kapanır. true = geri tuşu işlendi. */
+    static boolean acik() { return ekran != null; }   // güncelleme kartı ekranda mı (reklam bunu kapatmasın)
     static boolean geri(Activity a) {
         if (ekran == null) return false;
         if (iniyor) { Toast.makeText(a, "Güncelleme indiriliyor, lütfen bekle", Toast.LENGTH_SHORT).show(); return true; }
