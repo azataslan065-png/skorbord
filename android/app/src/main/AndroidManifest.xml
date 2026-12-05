@@ -17,8 +17,6 @@
         android:windowSoftInputMode="adjustResize">
       <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
     </activity>
-    <!-- (2026-12-05) Reklam denemesi: Google'ın TEST uygulama kimliği. AdMob hesabı açılınca gerçek kimlik buraya yazılır (bkz. Reklam.java). -->
-    <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-3940256099942544~3347511713"/>
     <provider android:name=".Dosya" android:authorities="${applicationId}.dosya" android:exported="false" android:grantUriPermissions="true"/>
   </application>
 </manifest>

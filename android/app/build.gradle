@@ -43,5 +43,3 @@ android {
     lint { checkReleaseBuilds false; abortOnError false }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }
-// (2026-12-05) Reklam denemesi (bkz. Reklam.java): altta şerit + sekme geçişinde geçiş reklamı. Kaldırılırsa bu satır da silinir.
-dependencies { implementation 'com.google.android.gms:play-services-ads:23.6.0' }
